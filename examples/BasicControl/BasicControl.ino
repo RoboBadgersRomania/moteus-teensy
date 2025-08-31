@@ -2,25 +2,26 @@
   #error "This sketch should be compiled for Teensy 4.x"
 #endif
 
-
 #include <ACAN_T4.h>
 #include "Moteus.h"
 
-Moteus moteus1(
-[]() { // lambda function which initializes options
-  Moteus::Options options;
-  options.id = 1;
-  return options;
-}
-());
+Moteus moteus1; // Default construct the Moteus object
 
 Moteus::PositionMode::Command position_cmd;
 
 void setup () {
- // Let the world know we have begun!
+  // Let the world know we have begun!
   Serial.begin(115200);
   while (!Serial) {}
   Serial.println(F("started"));
+
+  // Set the ID directly on the options_ member
+  moteus1.options_.id = 1; 
+  Serial.print(F("Moteus ID set to: "));
+  Serial.println(moteus1.options_.id); // Confirm the ID
+
+  // After setting options, call Initialize to prepare internal query data
+  moteus1.Initialize(); 
 
   ACAN_T4FD_Settings settings (1000000, DataBitRateFactor::x1) ;
 
@@ -35,7 +36,6 @@ void setup () {
   moteus1.SetStop();
   Serial.println(F("all stopped"));
 }
-
 
 static uint32_t gNextSendMillis = 0;
 uint16_t gLoopCount = 0;
